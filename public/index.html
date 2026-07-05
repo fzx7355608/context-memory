@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>墨墨考研语境记忆</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>墨墨考研语境记忆</h1>
+          <p>把每天背过的词放进真正的语境里复现。</p>
+        </div>
+        <nav class="tabs" aria-label="页面">
+          <button class="tab active" data-tab="generate">今日生成</button>
+          <button class="tab" data-tab="practice">每日闯关</button>
+          <button class="tab" data-tab="config">配置</button>
+          <button class="tab" data-tab="history">历史</button>
+        </nav>
+      </header>
+
+      <section id="generate" class="panel active">
+        <div class="dashboard-grid">
+          <section class="block control-block">
+            <div class="block-head">
+              <h2>生成设置</h2>
+              <button id="previewBtn" class="ghost">同步墨墨预览</button>
+            </div>
+            <div class="grid two compact">
+              <label>
+                内容风格
+                <select id="styleSelect"></select>
+              </label>
+              <label>
+                知识主题
+                <select id="topicSelect"></select>
+              </label>
+            </div>
+            <label id="customTopicLabel" class="hidden">
+              自定义主题
+              <input id="customTopicInput" type="text" maxlength="40" placeholder="例如：半导体、韩国社会、心理学实验" />
+            </label>
+            <button id="toggleManualBtn" class="ghost inline-action" type="button">手动输入单词</button>
+            <div id="manualBox" class="manual-box hidden">
+              <label>
+                手动导入单词
+                <textarea id="manualWords" rows="5" placeholder="粘贴单词，用空格、换行或逗号分隔。填写后会跳过墨墨接口。"></textarea>
+              </label>
+            </div>
+            <button id="generateBtn" class="primary wide">生成今日语境材料</button>
+            <p id="status" class="status"></p>
+          </section>
+
+          <section class="block words-block">
+            <div class="block-head">
+              <h2>本次选词</h2>
+              <span id="cacheInfo" class="cache-pill">等待同步</span>
+            </div>
+            <div id="progressBox" class="progress muted">进入页面后会自动同步一次墨墨数据</div>
+            <div id="wordPreview" class="chips"></div>
+          </section>
+        </div>
+
+        <section id="result" class="result hidden"></section>
+      </section>
+
+      <section id="practice" class="panel">
+        <div class="dashboard-grid">
+          <section class="block control-block">
+            <h2>每日任务闯关</h2>
+            <div class="task-ring">
+              <div>
+                <strong id="dailyTaskCount">0</strong>
+                <span>今日题目</span>
+              </div>
+            </div>
+            <label>
+              文章主题
+              <select id="practiceTopicSelect"></select>
+            </label>
+            <label id="practiceCustomTopicLabel" class="hidden">
+              自定义主题
+              <input id="practiceCustomTopicInput" type="text" maxlength="40" placeholder="例如：商业伦理、芯片制造、文化差异" />
+            </label>
+            <div class="grid two compact-grid">
+              <label>
+                作答方式
+                <select id="practiceAnswerMode">
+                  <option value="partial">填关键部分</option>
+                  <option value="full">输入全文翻译</option>
+                </select>
+              </label>
+              <label>
+                难度
+                <select id="practiceDifficulty">
+                  <option value="postgraduate">考研</option>
+                  <option value="cet6">大学英语六级</option>
+                  <option value="cet4">大学英语四级</option>
+                  <option value="gaokao">高考英语</option>
+                  <option value="ielts">雅思阅读</option>
+                  <option value="toefl">托福阅读</option>
+                </select>
+              </label>
+            </div>
+            <button id="togglePracticeManualBtn" class="ghost inline-action" type="button">手动输入单词</button>
+            <div id="practiceManualBox" class="manual-box hidden">
+              <label>
+                手动导入单词
+                <textarea id="practiceManualWords" rows="5" placeholder="粘贴单词，用空格、换行或逗号分隔。填写后会跳过墨墨接口。"></textarea>
+              </label>
+            </div>
+            <div id="practiceInlineProgress" class="inline-progress hidden">
+              <div id="practiceInlineProgressBar"></div>
+            </div>
+            <button id="enterPracticeBtn" class="primary wide hidden" type="button">进入闯关</button>
+            <button id="generatePracticeBtn" class="ghost wide" type="button">生成闯关文章</button>
+            <p id="practiceStatus" class="status"></p>
+          </section>
+          <section class="block words-block">
+            <h2>闯关规则</h2>
+            <p class="muted guide-text">先选主题、作答方式和难度，再生成闯关文章。系统会把文章拆成几段，每次只弹出一题；AI 批改通过后才能进入下一题，没通过时会指出问题并允许重答。</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="config" class="panel">
+        <form id="configForm" class="block form">
+          <h2>本机配置</h2>
+          <p class="muted secret-note">密钥只保存在本机服务端。页面不会回显真实 Token 或 API Key；输入框留空表示继续使用已保存的值。</p>
+          <div class="grid two">
+            <label>
+              墨墨 Token <span id="maimemoTokenState" class="secret-state"></span>
+              <input id="maimemoToken" type="password" autocomplete="off" placeholder="留空则不修改" />
+            </label>
+            <label>
+              DeepSeek API Key <span id="deepseekApiKeyState" class="secret-state"></span>
+              <input id="deepseekApiKey" type="password" autocomplete="off" placeholder="留空则不修改" />
+            </label>
+            <label>
+              DeepSeek Base URL
+              <input id="deepseekBaseUrl" type="url" />
+            </label>
+            <label>
+              模型名
+              <input id="deepseekModel" type="text" />
+            </label>
+            <label>
+              每日词数
+              <input id="dailyWordCount" type="number" min="4" max="80" />
+            </label>
+            <label>
+              今日词比例：<span id="ratioText">50%</span>
+              <input id="todayRatio" type="range" min="0" max="100" step="5" />
+            </label>
+          </div>
+          <button class="primary" type="submit">保存配置</button>
+          <p id="configStatus" class="status"></p>
+        </form>
+      </section>
+
+      <section id="history" class="panel">
+        <div class="block">
+          <div class="block-head">
+            <h2>生成历史</h2>
+            <button id="refreshHistoryBtn" class="ghost">刷新</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="practiceModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="practiceModalTitle">每日闯关</h2>
+            <p id="practiceModalMeta" class="muted"></p>
+          </div>
+          <button id="closePracticeModalBtn" class="icon-btn" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-progress">
+          <div id="practiceProgressBar"></div>
+        </div>
+        <div id="practiceQuestionHost"></div>
+      </div>
+    </div>
+
+    <div id="selectionToolbar" class="selection-toolbar hidden">
+      <button id="translateSelectionBtn" type="button">翻译</button>
+    </div>
+    <div id="translationPopover" class="translation-popover hidden" role="status"></div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
